@@ -1,0 +1,54 @@
+# The daily workflow
+
+One developer, several Claude sessions, one standard.
+
+## 1. Plan
+
+Open the ticket in Claude Code and run `/plan-feature`. Read the plan, answer its questions,
+cut scope if it says L. Nothing gets built until the plan is agreed. This is where most of the
+time savings come from: rework drops because the AI and the developer agreed on the shape first.
+
+## 2. Build in a branch
+
+Claude edits files. After every edit the `post-edit-check` hook lints the file and hands
+errors straight back, so problems are fixed one file at a time instead of piling up.
+The `guard-secrets` hook refuses to touch `.env` and key files.
+
+## 3. Verify
+
+When Claude tries to finish, the `stop-verify` hook runs the tests. If they fail, the session
+keeps going until they pass. Claude is told never to skip a test to get there.
+
+## 4. Self-review
+
+Ask the `reviewer` agent to review the branch. It's read-only and reports file, line,
+severity and a failing input for each problem.
+
+## 5. Ship
+
+Run `/ship-pr`. It reruns the checks, writes a conventional commit and fills the PR template,
+including how it was tested.
+
+## 6. Team review
+
+CI runs lint, types and tests. The Claude review workflow comments on the PR. A human still
+approves and merges.
+
+## Running sessions in parallel
+
+Use one git worktree per task so sessions never step on each other:
+
+```bash
+git worktree add ../app-feat-login -b feat/login
+cd ../app-feat-login && claude
+```
+
+A typical split: one session builds the feature, a second writes tests for last week's code,
+a third investigates a bug. Each has its own branch and its own PR. Remove a worktree with
+`git worktree remove ../app-feat-login` once its PR merges.
+
+## Rules of thumb
+
+- If a task needs more than one plan, it's two PRs.
+- If you re-explain the same thing twice, add it to `CLAUDE.md` or a skill.
+- If a hook gets in the way, fix the hook. Don't turn it off.
