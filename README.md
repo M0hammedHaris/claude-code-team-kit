@@ -16,7 +16,7 @@ through. This kit turns that into one team workflow.
 | `.claude/settings.json` | Hooks and permissions shared by the whole team |
 | `.claude/hooks/guard-secrets.sh` | Blocks edits to `.env`, keys and credentials before they happen |
 | `.claude/hooks/post-edit-check.sh` | Lints and type-checks each file right after Claude edits it |
-| `.claude/hooks/stop-verify.sh` | Won't let a session finish while tests are failing |
+| `.claude/hooks/stop-verify.sh` | Blocks the first attempt to finish while tests are failing, and shows Claude the failures |
 | `.claude/skills/plan-feature` | Turns a ticket into a short spec, a plan and test cases before any code |
 | `.claude/skills/ship-pr` | Branch, test, commit convention, PR description, in one flow |
 | `.claude/skills/write-tests` | Adds tests for changed code, following the repo's existing patterns |
@@ -36,7 +36,7 @@ through. This kit turns that into one team workflow.
 flowchart LR
   T[Ticket] --> P["/plan-feature<br/>spec + test cases"]
   P --> B[Build in a branch<br/>hooks lint each edit]
-  B --> V[Stop hook<br/>tests must pass]
+  B --> V[Stop hook<br/>runs the tests]
   V --> S["/ship-pr<br/>commit + PR"]
   S --> R[CI + review agent<br/>+ human review]
   R --> M[Merge]
@@ -50,8 +50,8 @@ git clone <this repo> && cd claude-code-team-kit
 claude    # from the repo root, then ask: "add a truncate() helper to example/ with tests"
 ```
 
-Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`, and the
-session won't end until `npm test` passes.
+Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`, and if
+`npm test` fails when it first tries to finish, it gets sent back with the failures.
 
 ## Install into your own repo
 
