@@ -52,6 +52,7 @@ describe("guard-secrets hook", () => {
     "< input.txt cp input.txt .env",
     'echo "$(rm .env)"',
     "echo `rm .env`",
+    'echo "$(( $(rm .env) + 1 ))"',
     "rm $(echo -f) .env",
     "rm $'.env'",
     "rm $'\\x2eenv'",
@@ -90,6 +91,7 @@ describe("guard-secrets hook", () => {
     "curl https://example.com/.env",
     "cat <<< .env",
     "echo $((3 > 2))",
+    "echo $((1 << 2)) $(( (3 + 1) * 2 )) && npm test",
     "",
   ])("allows: %s", async (command) => {
     expect(await run({ command })).toBe(0);

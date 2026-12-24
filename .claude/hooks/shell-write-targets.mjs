@@ -62,7 +62,7 @@ function parse(line) {
   const skipSubstitution = () => {
     if (line.startsWith("$(", i)) {
       const end = closingParen(line, i + 2);
-      if (line[i + 2] !== "(") nested.push(line.slice(i + 2, end));
+      nested.push(line.slice(i + 2, end));
       i = end + 1;
       return true;
     }
