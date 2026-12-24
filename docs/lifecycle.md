@@ -18,7 +18,9 @@ The `guard-secrets` hook refuses to touch `.env` and key files.
 
 When Claude tries to finish, the `stop-verify` hook runs the tests. If they fail, Claude is
 sent back once with the failures. A second attempt to finish goes through even if tests still
-fail, so check the result yourself. Claude is told never to skip a test to get there.
+fail, so check the result yourself. The hook only runs when there are uncommitted changes, so
+it won't catch a failure that's already committed. Claude is told never to skip a test to get
+there.
 
 ## 4. Self-review
 
@@ -32,7 +34,8 @@ including how it was tested.
 
 ## 6. Team review
 
-CI runs lint, types and tests. The Claude review workflow comments on the PR. A human still
+Your CI should run lint, types and tests. The kit doesn't install that part, so set it up
+yourself. The Claude review workflow comments on the PR. A human still
 approves and merges.
 
 ## Running sessions in parallel
