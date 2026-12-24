@@ -14,7 +14,7 @@ through. This kit turns that into one team workflow.
 |---|---|
 | `CLAUDE.md` | Project rules every session reads first: stack, commands, conventions, definition of done |
 | `.claude/settings.json` | Hooks and permissions shared by the whole team |
-| `.claude/hooks/guard-secrets.sh` | Blocks edits to `.env`, keys and credentials before they happen |
+| `.claude/hooks/guard-secrets.sh` | Blocks edits and common shell writes to `.env`, keys and credentials before they happen |
 | `.claude/hooks/post-edit-check.sh` | Lints and type-checks each file right after Claude edits it |
 | `.claude/hooks/stop-verify.sh` | Blocks the first attempt to finish while tests are failing, and shows Claude the failures |
 | `.claude/skills/plan-feature` | Turns a ticket into a short spec, a plan and test cases before any code |
@@ -50,8 +50,9 @@ git clone <this repo> && cd claude-code-team-kit
 claude    # from the repo root, then ask: "add a truncate() helper to example/ with tests"
 ```
 
-Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`, and if
-`npm test` fails when it first tries to finish, it gets sent back with the failures.
+Watch the hooks: Claude's edits get linted as they happen, edits and common shell
+writes to `.env` are blocked, and if `npm test` fails when it first tries to finish, it gets
+sent back with the failures.
 
 ## Install into your own repo
 
