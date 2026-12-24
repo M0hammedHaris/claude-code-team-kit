@@ -22,7 +22,7 @@ through. This kit turns that into one team workflow.
 | `.claude/skills/write-tests` | Adds tests for changed code, following the repo's existing patterns |
 | `.claude/skills/onboard-repo` | Writes a `CLAUDE.md` for an existing codebase |
 | `.claude/agents/reviewer.md` | A read-only review agent that checks a diff for bugs, security and missing tests |
-| `.github/workflows/ci.yml` | Lint, type-check and test on every PR |
+| `.github/workflows/ci.yml` | Lints, type-checks and tests `example/` on every PR. Copy it as a start for your own CI |
 | `.github/workflows/claude-review.yml` | Posts an AI review on every PR, alongside human review |
 | `.github/pull_request_template.md` | Forces "how was this tested" on every PR |
 | `docs/lifecycle.md` | The day-to-day workflow: plan, build, verify, review, ship, with parallel sessions |
@@ -59,9 +59,13 @@ Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`
 ./scripts/install.sh /path/to/your/repo
 ```
 
-This copies `.claude/`, the PR template and the workflows, and leaves your files alone if
-they already exist. Then run `/onboard-repo` in Claude Code to generate your `CLAUDE.md`,
+This copies `.claude/`, the PR template and the Claude review workflow, and leaves your files
+alone if they already exist. Then run `/onboard-repo` in Claude Code to generate your `CLAUDE.md`,
 and edit the commands in `.claude/hooks/*.sh` to match your stack.
+
+The installer doesn't add a test workflow. Set up your own CI to run your tests on every PR,
+because a session can end with tests still failing. `.github/workflows/ci.yml` is an example to
+copy from.
 
 For the AI review workflow, add an `ANTHROPIC_API_KEY` secret to the repository.
 

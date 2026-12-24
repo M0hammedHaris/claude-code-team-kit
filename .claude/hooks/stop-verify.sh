@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop: don't let a session end with failing tests. Exit 2 keeps Claude working and shows it the failures.
+# Stop: block the first attempt to finish while tests fail. Exit 2 keeps Claude working and shows it the failures.
 set -uo pipefail
 input="$(cat)"
 # If this stop was already blocked once, let it end, so a broken test can't trap the session in a loop.
