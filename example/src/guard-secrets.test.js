@@ -18,6 +18,7 @@ describe("guard-secrets hook", () => {
   it.concurrent("still blocks edits to secrets and allows other files", async () => {
     expect(await run({ file_path: "/app/.env" })).toBe(2);
     expect(await run({ file_path: "/app/credentials\nprod.json" })).toBe(2);
+    expect(await run({ file_path: "/app/.env\n" })).toBe(2);
     expect(await run({ file_path: "/app/src/index.ts" })).toBe(0);
   });
 
@@ -56,6 +57,8 @@ describe("guard-secrets hook", () => {
     "rm $(echo -f) .env",
     "rm $'.env'",
     "rm $'\\x2eenv'",
+    "rm $'\\U0000002eenv'",
+    "echo $'\\UFFFFFFFF'; rm .env",
     "/usr/bin/env rm .env",
     "env --unset FOO rm .env",
     "cp -t backup .env notes.txt",

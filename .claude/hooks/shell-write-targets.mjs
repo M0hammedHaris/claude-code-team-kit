@@ -79,9 +79,10 @@ function parse(line) {
   const readAnsiQuoted = () => {
     let text = "";
     for (i += 2; i < line.length && line[i] !== "'"; ) {
-      const code = /^\\(?:x([\da-fA-F]{1,2})|u([\da-fA-F]{1,4})|([0-7]{1,3}))/.exec(line.slice(i, i + 6));
+      const code = /^\\(?:x([\da-fA-F]{1,2})|u([\da-fA-F]{1,4})|U([\da-fA-F]{1,8})|([0-7]{1,3}))/.exec(line.slice(i, i + 10));
       if (code) {
-        text += String.fromCharCode(code[3] ? parseInt(code[3], 8) : parseInt(code[1] ?? code[2], 16));
+        const value = code[4] ? parseInt(code[4], 8) : parseInt(code[1] ?? code[2] ?? code[3], 16);
+        text += value <= 0x10ffff ? String.fromCodePoint(value) : "";
         i += code[0].length;
       } else if (line[i] === "\\") {
         const next = line[i + 1] ?? "";
@@ -254,5 +255,5 @@ const { file_path, command } = call.tool_input ?? {};
 const targets = file_path ? [file_path] : [];
 // .env.example is a template meant to be committed, so shell commands may write it.
 if (command) targets.push(...shellTargets(command, call.cwd ?? ".").filter((path) => !/(^|\/)\.env\.example$/.test(path)));
-// A line break inside a file name would split it in two, so print it as a space.
-process.stdout.write(targets.map((path) => `${path.replaceAll("\n", " ")}\n`).join(""));
+// A line break inside a file name would split it in two, so print it as a space and drop any at the end.
+process.stdout.write(targets.map((path) => `${path.replace(/\n+$/, "").replaceAll("\n", " ")}\n`).join(""));
