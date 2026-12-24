@@ -12,7 +12,8 @@ time savings come from: rework drops because the AI and the developer agreed on 
 
 Claude edits files. After every edit the `post-edit-check` hook lints the file and hands
 errors straight back, so problems are fixed one file at a time instead of piling up.
-The `guard-secrets` hook refuses to touch `.env` and key files.
+The `guard-secrets` hook blocks edits and common shell writes to `.env` and key files. It
+guards against accidents. A script can still write them, so keep real secrets out of the repo.
 
 ## 3. Verify
 
