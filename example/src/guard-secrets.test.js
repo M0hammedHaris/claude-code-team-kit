@@ -4,17 +4,20 @@ import { describe, expect, it } from "vitest";
 
 const hook = fileURLToPath(new URL("../../.claude/hooks/guard-secrets.sh", import.meta.url));
 
+const cwd = fileURLToPath(new URL("..", import.meta.url));
+
 /** Run the hook with a tool call and resolve to its exit code (2 means blocked). */
 function run(tool_input) {
   return new Promise((resolve) => {
     const child = execFile(hook, (error) => resolve(error ? error.code : 0));
-    child.stdin.end(JSON.stringify({ tool_input }));
+    child.stdin.end(JSON.stringify({ cwd, tool_input }));
   });
 }
 
 describe("guard-secrets hook", () => {
   it.concurrent("still blocks edits to secrets and allows other files", async () => {
     expect(await run({ file_path: "/app/.env" })).toBe(2);
+    expect(await run({ file_path: "/app/credentials\nprod.json" })).toBe(2);
     expect(await run({ file_path: "/app/src/index.ts" })).toBe(0);
   });
 
@@ -44,6 +47,25 @@ describe("guard-secrets hook", () => {
     "bash -c 'echo x > .env'",
     "(echo x > .env)",
     "cat <<END > .env\nKEY=x\nEND",
+    "cp .env.example .env 2>/dev/null",
+    "2>/dev/null touch .env",
+    "< input.txt cp input.txt .env",
+    'echo "$(rm .env)"',
+    "echo `rm .env`",
+    "rm $(echo -f) .env",
+    "rm $'.env'",
+    "rm $'\\x2eenv'",
+    "/usr/bin/env rm .env",
+    "env --unset FOO rm .env",
+    "cp -t backup .env notes.txt",
+    "cp --target-directory=backup .env notes.txt",
+    "cp ../.env src",
+    "cp ../.env notes.txt backup",
+    "curl -o.env https://example.com",
+    "curl --output=.env https://example.com",
+    "curl -sO https://example.com/.env",
+    "wget https://example.com/.env",
+    "cp a $'\\0'; rm .env",
   ])("blocks shell write: %s", async (command) => {
     expect(await run({ command })).toBe(2);
   });
@@ -61,6 +83,13 @@ describe("guard-secrets hook", () => {
     'echo "a > .env"',
     "echo hi # > .env",
     "git commit -F - <<'END'\necho x > .env\nEND",
+    "touch result.txt < .env",
+    "touch -r .env result.txt",
+    "echo '$(rm .env)'",
+    "cp notes.txt src",
+    "curl https://example.com/.env",
+    "cat <<< .env",
+    "echo $((3 > 2))",
     "",
   ])("allows: %s", async (command) => {
     expect(await run({ command })).toBe(0);
