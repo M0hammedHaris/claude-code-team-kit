@@ -50,8 +50,8 @@ git clone <this repo> && cd claude-code-team-kit
 claude    # from the repo root, then ask: "add a truncate() helper to example/ with tests"
 ```
 
-Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`, and the
-session won't end until `npm test` passes.
+Watch the hooks: Claude's edits get linted as they happen, it can't touch `.env`, and if
+`npm test` fails when it first tries to finish, it gets sent back with the failures.
 
 ## Install into your own repo
 

@@ -16,8 +16,9 @@ The `guard-secrets` hook refuses to touch `.env` and key files.
 
 ## 3. Verify
 
-When Claude tries to finish, the `stop-verify` hook runs the tests. If they fail, the session
-keeps going until they pass. Claude is told never to skip a test to get there.
+When Claude tries to finish, the `stop-verify` hook runs the tests. If they fail, Claude is
+sent back once with the failures. A second attempt to finish goes through even if tests still
+fail, so check the result yourself. Claude is told never to skip a test to get there.
 
 ## 4. Self-review
 
