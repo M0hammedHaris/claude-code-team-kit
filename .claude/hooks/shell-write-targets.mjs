@@ -7,6 +7,8 @@ import process from "node:process";
 const SEPARATORS = /^(?:&&|\|\||\|&|;;|[;|&()\n])/;
 const REDIRECT = /^(?:&>>|&>|>>|>\||>&|<>|>)/;
 const PREFIXES = new Set(["sudo", "env", "command", "exec", "time", "nohup", "xargs", "then", "do", "else", "if", "while", "!", "{"]);
+// Prefix options that take a value, so `sudo -u root rm x` is read as rm and not root.
+const PREFIX_VALUE_FLAGS = { sudo: /^-[ughpC]$/, env: /^-[uC]$/, xargs: /^-[InPLsd]$/ };
 const WRITES_EVERY_ARG = new Set(["rm", "unlink", "shred", "touch", "truncate", "tee", "mv"]);
 const WRITES_LAST_ARG = new Set(["cp", "install", "ln", "rsync", "scp"]);
 
@@ -90,8 +92,10 @@ function shellTargets(line) {
   return parse(line).flatMap(({ words, targets }) => {
     let start = 0;
     while (PREFIXES.has(words[start]) || /^\w+=/.test(words[start] ?? "")) {
-      start++;
-      while (start > 0 && PREFIXES.has(words[start - 1]) && words[start]?.startsWith("-")) start++;
+      const prefix = words[start++];
+      while (PREFIXES.has(prefix) && words[start]?.startsWith("-")) {
+        start += PREFIX_VALUE_FLAGS[prefix]?.test(words[start]) ? 2 : 1;
+      }
     }
     const name = (words[start] ?? "").split("/").pop();
     const args = words.slice(start + 1);
