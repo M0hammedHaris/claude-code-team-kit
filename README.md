@@ -68,7 +68,9 @@ The installer doesn't add a test workflow. Set up your own CI to run your tests 
 because a session can end with tests still failing. `.github/workflows/ci.yml` is an example to
 copy from.
 
-For the AI review workflow, add an `ANTHROPIC_API_KEY` secret to the repository.
+For the AI review workflow, add an `ANTHROPIC_API_KEY` secret to the repository. Without one the
+workflow skips the review and still passes. You can review a branch locally instead: ask Claude
+Code to use the `reviewer` agent.
 
 ## Want this set up for your team?
 
