@@ -10,11 +10,18 @@ jobs:
   review:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    env:
+      HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
+      - name: Skip the review when there is no API key
+        if: env.HAS_API_KEY != 'true'
+        run: echo "::notice::No ANTHROPIC_API_KEY secret, so this PR was not reviewed by Claude."
       - uses: actions/checkout@v4
+        if: env.HAS_API_KEY == 'true'
         with:
           fetch-depth: 0
       - uses: anthropics/claude-code-action@v1
+        if: env.HAS_API_KEY == 'true'
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
